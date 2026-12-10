@@ -11,3 +11,13 @@ Veo la web de FitVal ("Hola, FitVal"): con la regla `/* /index.html 200`, Netlif
 **Pregunta 2: ¿qué pasaría si no devolvieras la limpieza y el usuario cambiara de página antes de los 5 segundos?**
 
 El `setTimeout` seguiría vivo aunque el componente `Loading` ya no esté en pantalla, y a los 5 segundos llamaría a `setSlow(true)` sobre un componente desmontado. Es trabajo inútil y una fuga: si se montan y desmontan muchos `Loading`, se acumulan temporizadores que nadie cancela. Con `clearTimeout` en la limpieza, el temporizador se cancela al salir.
+
+## Parte 2
+
+**Pregunta 3: ¿qué pasa con el texto del buscador al recargar y al ir atrás? ¿Pasaría lo mismo si `activity` fuera un `useState`?**
+
+Al recargar, el texto sigue ahí, porque se lee de la URL (`?activity=yoga`). Al ir atrás, el texto se va borrando letra a letra (`yog`, `yo`, `y`, vacío), porque cada cambio guarda una entrada nueva en el historial. Con un `useState`, al recargar el buscador saldría vacío y Atrás te sacaría directamente de la página, porque el estado solo vive en memoria y no está en la URL.
+
+**Pregunta 4: ¿cuántas peticiones salen la segunda vez? ¿Por qué?**
+
+Ninguna. La primera vez salen 4 (`s`, `sp`, `spi`, `spin`). La segunda vez, RTK Query ya tiene en su caché el resultado de cada uno de esos textos y lo reutiliza sin volver a pedirlo (por defecto guarda los datos 60 segundos después de dejar de usarlos).
