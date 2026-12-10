@@ -21,3 +21,9 @@ Al recargar, el texto sigue ahí, porque se lee de la URL (`?activity=yoga`). Al
 **Pregunta 4: ¿cuántas peticiones salen la segunda vez? ¿Por qué?**
 
 Ninguna. La primera vez salen 4 (`s`, `sp`, `spi`, `spin`). La segunda vez, RTK Query ya tiene en su caché el resultado de cada uno de esos textos y lo reutiliza sin volver a pedirlo (por defecto guarda los datos 60 segundos después de dejar de usarlos).
+
+## Parte 3
+
+**Pregunta 5: ¿sigues dentro después de recargar? ¿Qué hay guardado en `localStorage`? ¿Por qué ese token no le serviría a una API de verdad?**
+
+Sí, sigo dentro: al arrancar, el store lee el token de `localStorage` y la cabecera vuelve a pedir el usuario a `/me`. En `localStorage` solo está `token: "token-fake-2"`, sin correo ni rol. A una API de verdad no le serviría porque es un texto inventado en el navegador: no está firmado por el servidor (como un JWT), así que cualquiera podría escribir `token-fake-1` a mano y hacerse pasar por el staff. La API lo rechazaría con un 401.
