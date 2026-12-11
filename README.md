@@ -74,3 +74,19 @@ Para volver a la versión con json-server: `git switch --detach v1-json-server`,
 ### Panel del personal
 
 ![Panel del personal](docs/capturas/parte-4-panel.png)
+
+## Funcionando en Netlify
+
+La web publicada (https://fitval-kevin.netlify.app) con la API de Render.
+
+### Planes
+
+![Planes en Netlify](docs/capturas/parte-5-netlify-planes.png)
+
+### Registro con un correo que ya existe (409 de la API)
+
+![Registro con correo repetido en Netlify](docs/capturas/parte-5-netlify-registro-409.png)
+
+### Panel del personal
+
+![Panel del personal en Netlify](docs/capturas/parte-5-netlify-panel.png)
