@@ -4,32 +4,29 @@ La web del gimnasio FitVal, hecha con React, TypeScript y Vite. Los socios ven l
 
 Publicada en Netlify: https://fitval-kevin.netlify.app
 
-En esta versión (etiqueta `v1-json-server`) los datos vienen de `db.json` a través de **json-server**, que solo existe en tu ordenador: en Netlify la web carga, pero sin datos.
+Los datos vienen de la **API de FitVal** (NestJS + PostgreSQL): https://api-fitval-ksun.onrender.com/api/v1. La primera versión de la web, con json-server, está en la etiqueta [`v1-json-server`](https://github.com/KevinLarriega98/fitval-web/tree/v1-json-server).
 
-## Cómo arrancarla
+## Cómo arrancarla en local
 
-Necesitas Node.js. En la carpeta del proyecto:
+Necesitas Node.js y la API de FitVal (`api-fitval`) funcionando en tu ordenador:
+
+```bash
+# En api-fitval
+docker start postgres-fitval
+npm run start:dev          # http://localhost:3000/api/v1
+```
+
+En la carpeta de esta web:
 
 ```bash
 npm install
-cp .env.example .env   # VITE_API_URL=http://localhost:3001
+cp .env.example .env       # VITE_API_URL=http://localhost:3000/api/v1
+npm run dev                # http://localhost:5173
 ```
 
-Después, en **dos terminales**:
+La API solo acepta peticiones desde `http://localhost:5173` (CORS), así que la web tiene que ir en ese puerto. Las cuentas se crean en `/register`; para tener un usuario del personal, cambia su rol en la base de datos: `UPDATE users SET role = 'staff' WHERE email = '...'`.
 
-```bash
-npm run api   # json-server con db.json, en http://localhost:3001
-npm run dev   # la web, en http://localhost:5173
-```
-
-Usuarios de prueba:
-
-| Correo | Contraseña | Rol |
-|---|---|---|
-| staff@fitval.es | staff1234 | staff |
-| lucia@gym.com | lucia1234 | socia |
-
-Si las pruebas llenan `db.json`, vuelve a los datos del principio con `cp db.initial.json db.json`.
+Para volver a la versión con json-server: `git switch --detach v1-json-server`, `npm run api` y `npm run dev`.
 
 ## Otros comandos
 

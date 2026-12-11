@@ -5,7 +5,7 @@ import type { GymClass, NewGymClass, User } from "./types";
 export const api = createApi({
   reducerPath: "api", // dónde se guarda la caché en el store
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL, // de momento, http://localhost:3001
+    baseUrl: import.meta.env.VITE_API_URL, // http://localhost:3000/api/v1 o la de Render
     // Si hay sesión, cada petición lleva el token: Authorization: Bearer <token>
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.token;
@@ -17,15 +17,16 @@ export const api = createApi({
   }),
   tagTypes: ["Class"],
   endpoints: (builder) => ({
-    // GET /classes o GET /classes?activity:contains=yoga
+    // GET /classes o GET /classes?activity=yoga (la API busca un trozo, sin importar mayúsculas)
     // <lo que devuelve, lo que recibe>: devuelve un array de clases, recibe el texto a buscar
     getClasses: builder.query<GymClass[], string>({
       query: (activity) =>
-        activity ? `/classes?activity:contains=${encodeURIComponent(activity)}` : "/classes",
+        activity ? `/classes?activity=${encodeURIComponent(activity)}` : "/classes",
       providesTags: ["Class"],
     }),
 
-    // GET /classes/2: devuelve UNA clase y recibe el id como string (así llega de useParams)
+    // GET /classes/2: devuelve UNA clase y recibe el id como string (así llega de useParams).
+    // Si no es un número ("abc"), la API responde 400; si no existe, 404
     getClass: builder.query<GymClass, string>({
       query: (id) => `/classes/${encodeURIComponent(id)}`,
       providesTags: ["Class"],
@@ -37,26 +38,22 @@ export const api = createApi({
       invalidatesTags: ["Class"], // el horario está viejo: RTK Query lo vuelve a pedir
     }),
 
-    // DELETE /classes/:id (solo staff): devuelve la clase borrada
-    deleteClass: builder.mutation<GymClass, string>({
-      query: (id) => ({ url: `/classes/${encodeURIComponent(id)}`, method: "DELETE" }),
+    // DELETE /classes/:id (solo staff): devuelve la clase borrada. 409 si tiene reservas
+    deleteClass: builder.mutation<GymClass, number>({
+      query: (id) => ({ url: `/classes/${id}`, method: "DELETE" }),
       invalidatesTags: ["Class"],
     }),
 
-    // ¿Quién soy? Recibe el token. Con tu API será: query: () => "/auth/me"
-    // json-server no tiene /me: sacamos el id del token falso ("token-fake-1" -> "1")
+    // ¿Quién soy? GET /auth/me con la cabecera Authorization (la pone prepareHeaders).
+    // Recibe el token solo como clave de la caché: con otro token, vuelve a preguntar
     getMe: builder.query<User, string>({
-      query: (token) => `/users/${token.replace("token-fake-", "")}`,
-      // json-server devuelve también la contraseña: la quitamos
-      transformResponse: (response: User & { password: string }) => {
-        const { password: _password, ...user } = response;
-        return user;
-      },
+      query: () => "/auth/me",
     }),
 
-    // POST /users. json-server guarda lo que le mandes: el rol lo ponemos nosotros
+    // POST /auth/register con { email, password }. El rol lo decide la API (member):
+    // si mandamos role, RegisterDto lo rechaza con un 400. 409 si el correo ya existe
     register: builder.mutation<User, { email: string; password: string }>({
-      query: (body) => ({ url: "/users", method: "POST", body: { ...body, role: "member" } }),
+      query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),
   }),
 });
