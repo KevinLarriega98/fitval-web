@@ -1,32 +1,79 @@
-# React + TypeScript + Vite
+# FitVal web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+La web del gimnasio FitVal, hecha con React, TypeScript y Vite. Los socios ven los planes y el horario de clases; el personal del gimnasio entra en su panel para crear y borrar clases.
 
-Currently, two official plugins are available:
+Publicada en Netlify: https://fitval-kevin.netlify.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+En esta versión (etiqueta `v1-json-server`) los datos vienen de `db.json` a través de **json-server**, que solo existe en tu ordenador: en Netlify la web carga, pero sin datos.
 
-## React Compiler
+## Cómo arrancarla
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Necesitas Node.js. En la carpeta del proyecto:
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # VITE_API_URL=http://localhost:3001
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Después, en **dos terminales**:
+
+```bash
+npm run api   # json-server con db.json, en http://localhost:3001
+npm run dev   # la web, en http://localhost:5173
+```
+
+Usuarios de prueba:
+
+| Correo | Contraseña | Rol |
+|---|---|---|
+| staff@fitval.es | staff1234 | staff |
+| lucia@gym.com | lucia1234 | socia |
+
+Si las pruebas llenan `db.json`, vuelve a los datos del principio con `cp db.initial.json db.json`.
+
+## Otros comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run lint` | Revisa el código con oxlint |
+| `npm run build` | Comprueba los tipos y genera `dist/` |
+| `npx vitest run` | Pasa los tests una vez |
+| `npm test` | Pasa los tests y se queda vigilando los cambios |
+
+## Páginas
+
+| Ruta | Página |
+|---|---|
+| `/` | Planes |
+| `/classes` | Horario, con buscador (`?activity=yoga`) |
+| `/classes/:id` | Detalle de una clase |
+| `/login` | Entrar |
+| `/register` | Crear cuenta |
+| `/staff` | Panel del personal (solo staff) |
+| cualquier otra | Página no encontrada |
+
+## Capturas
+
+### Planes
+
+![Planes](docs/capturas/parte-2-planes.png)
+
+### Horario buscando «yoga»
+
+![Horario con yoga](docs/capturas/parte-2-yoga.png)
+
+### Detalle de una clase
+
+![Detalle de una clase](docs/capturas/parte-2-detalle.png)
+
+### Entrar
+
+![Entrar](docs/capturas/login.png)
+
+### Crear cuenta
+
+![Crear cuenta](docs/capturas/register.png)
+
+### Panel del personal
+
+![Panel del personal](docs/capturas/parte-4-panel.png)

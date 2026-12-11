@@ -27,3 +27,13 @@ Ninguna. La primera vez salen 4 (`s`, `sp`, `spi`, `spin`). La segunda vez, RTK 
 **Pregunta 5: ¿sigues dentro después de recargar? ¿Qué hay guardado en `localStorage`? ¿Por qué ese token no le serviría a una API de verdad?**
 
 Sí, sigo dentro: al arrancar, el store lee el token de `localStorage` y la cabecera vuelve a pedir el usuario a `/me`. En `localStorage` solo está `token: "token-fake-2"`, sin correo ni rol. A una API de verdad no le serviría porque es un texto inventado en el navegador: no está firmado por el servidor (como un JWT), así que cualquiera podría escribir `token-fake-1` a mano y hacerse pasar por el staff. La API lo rechazaría con un 401.
+
+## Parte 4
+
+**Pregunta 6: ¿se ha borrado el Crossfit? Entonces, `ProtectedRoute` ¿basta para que un socio no pueda borrar clases? ¿Quién tiene que protegerlas de verdad?**
+
+Sí: `curl -X DELETE http://localhost:3001/classes/7`, sin sesión ni token, responde 200 y el Crossfit desaparece de `/classes`. `ProtectedRoute` no basta, porque solo esconde la página en el navegador: cualquiera puede llamar a la API directamente, sin pasar por la web. Quien tiene que protegerlas es la API, comprobando en cada petición que el token es válido y de un usuario staff (y respondiendo 401 o 403 si no).
+
+**Pregunta 7: ¿quién hace que la tabla (y el horario de `/classes`) muestre la clase nueva? Explícalo con las palabras `providesTags` e `invalidatesTags`.**
+
+RTK Query. `getClasses` y `getClass` declaran con `providesTags: ["Class"]` que sus datos son de tipo "Class". `createClass` (y `deleteClass`) tienen `invalidatesTags: ["Class"]`: cuando terminan, marcan como viejos todos los datos con esa etiqueta, y RTK Query vuelve a pedir solo las consultas que están en pantalla. Por eso la tabla se actualiza sin escribir nada. Al comentar `invalidatesTags` (ejercicio 4.2), json-server respondió 201 y guardó la clase, pero la tabla no cambió hasta recargar.
